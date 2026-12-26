@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDefaultStats, loadStats, recordLoss, recordWin } from '../../src/utils/stats';
+import { createDefaultStats, loadStats, recordHigherLowerResult, recordLoss, recordWin } from '../../src/utils/stats';
 
 describe('versioned statistics', () => {
   it('keeps streaks and distributions isolated by Daily/Unlimited bucket', () => {
@@ -30,6 +30,20 @@ describe('versioned statistics', () => {
     expect(stats.unlimited.played).toBe(4);
     expect(stats.unlimited.unattributed.won).toBe(3);
     expect(stats.unlimited.byMode.classic.played).toBe(0);
+  });
+
+  it('tracks High/Low results and bestScore without polluting guessDistribution', () => {
+    let stats = createDefaultStats();
+    stats = recordHigherLowerResult(stats, 'unlimited', true, 12);
+    stats = recordHigherLowerResult(stats, 'unlimited', false, 4);
+
+    expect(stats.unlimited.played).toBe(2);
+    expect(stats.unlimited.won).toBe(1);
+    expect(stats.unlimited.currentStreak).toBe(0);
+    expect(stats.unlimited.maxStreak).toBe(1);
+    expect(stats.unlimited.guessDistribution).toEqual({});
+    expect(stats.unlimited.byMode.higherlower.guessDistribution).toEqual({});
+    expect(stats.unlimited.byMode.higherlower.bestScore).toBe(12);
   });
 
   it('normalizes malformed stored statistics to a usable schema', () => {

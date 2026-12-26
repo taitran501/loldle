@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StatsModal } from '../../src/components/StatsModal';
-import { createDefaultStats, recordWin } from '../../src/utils/stats';
+import { createDefaultStats, recordHigherLowerResult, recordWin } from '../../src/utils/stats';
 
 function makeStats() {
   return recordWin(createDefaultStats(), 'daily', 'classic', 2);
@@ -60,6 +60,25 @@ describe('StatsModal Component', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Statistics' })).not.toBeInTheDocument());
     await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it('excludes High/Low wins from Average Guesses and renders Best streak', () => {
+    let stats = recordWin(createDefaultStats(), 'unlimited', 'classic', 4);
+    stats = recordHigherLowerResult(stats, 'unlimited', true, 15);
+
+    render(
+      <StatsModal
+        isOpen
+        onClose={vi.fn()}
+        stats={stats}
+        activePlayType="unlimited"
+        onResetStats={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('4.0')).toBeInTheDocument();
+    expect(screen.getByText('Best streak: 15')).toBeInTheDocument();
+    expect(screen.getByText('0')).toBeInTheDocument();
   });
 
   it('resets both buckets only after confirmation', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getTodayDateString, getDailyTarget, getRandomTarget } from '../../src/utils/daily';
+import { getTodayDateString, getDailyTarget, getRandomTarget, getTimeUntilNextUtcDay } from '../../src/utils/daily';
 import { Champion } from '../../src/types';
 
 const mockChampions: Champion[] = [
@@ -83,6 +83,12 @@ describe('daily utility tests', () => {
   it('getTodayDateString returns YYYY-MM-DD format', () => {
     const today = getTodayDateString();
     expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('getTimeUntilNextUtcDay computes HH:MM:SS remaining until next UTC midnight', () => {
+    expect(getTimeUntilNextUtcDay(new Date('2026-12-26T22:30:15.000Z'))).toBe('01:29:45');
+    expect(getTimeUntilNextUtcDay(new Date('2026-12-26T00:00:00.000Z'))).toBe('24:00:00');
+    expect(getTimeUntilNextUtcDay(new Date('2026-12-26T23:59:59.000Z'))).toBe('00:00:01');
   });
 
   describe('getDailyTarget', () => {

@@ -6,6 +6,7 @@ export const LEGACY_GAME_STATE_STORAGE_KEY = 'loldle_game_state_v2';
 export const GAME_STATE_VERSION = 3 as const;
 export const LEGACY_GAME_STATE_VERSION = 2 as const;
 export const GAME_MODES: GameMode[] = ['classic', 'quote', 'ability', 'emoji', 'splash', 'higherlower', 'item'];
+export const CHAMPION_GAME_MODES: GameMode[] = ['classic', 'quote', 'ability', 'emoji', 'splash'];
 
 export interface PersistedModeState {
   targetId: string;

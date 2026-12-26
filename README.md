@@ -1,6 +1,6 @@
 # LoLdle
 
-A web-based League of Legends guessing game featuring Daily and Unlimited modes across five challenge categories: Classic, Quote, Ability, Emoji, and Splash.
+A web-based League of Legends guessing game featuring Daily and Unlimited modes across seven challenge categories: Classic, Quote, Ability, Emoji, Splash, High/Low, and Items.
 
 ## Game Modes
 
@@ -9,6 +9,8 @@ A web-based League of Legends guessing game featuring Daily and Unlimited modes 
 - **Ability:** Guess the champion based on an ability icon (Passive, Q, W, E, or R). Optional Challenge Mode toggles (grayscale, rotation) allow customizable difficulty.
 - **Emoji:** Guess the champion represented by a curated, source-backed sequence of 4-6 thematic emojis. Only approved archive records enter the pool; each champion can use a different number of clues, unlocked incrementally.
 - **Splash:** Identify the champion from a cropped section of official skin splash art. The viewport zooms out with each subsequent guess.
+- **High/Low:** Compare two champions head-to-head across Total Skins, Release Year, Attack Range, and Days Since Last Skin to build your streak.
+- **Items:** Deduce the completed Summoner's Rift item from its progressive 3-level Shop recipe tree and pick the right item from 5 candidates.
 
 Both **Daily** (UTC-deterministic seed) and **Unlimited** (client-randomized streak mode) are supported across all modes. Active rounds, guesses, completed Daily rounds, and the selected mode persist in versioned `localStorage` state; Daily and Unlimited have separate sessions and statistics.
 

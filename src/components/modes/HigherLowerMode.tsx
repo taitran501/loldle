@@ -51,6 +51,18 @@ interface MatchHistoryItem {
 const STORAGE_BEST_KEY = 'loldle_higherlower_best_streak';
 const STORAGE_HIGHERLOWER_KEY = 'loldle_higherlower_state_v2';
 
+export function isDailyHigherLowerCompleted(dateStr: string): boolean {
+  try {
+    const raw = localStorage.getItem(STORAGE_HIGHERLOWER_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    const record: PersistedHigherLowerRecord | undefined = parsed?.daily;
+    return record?.dateStr === dateStr && record?.gameStatus === 'won';
+  } catch {
+    return false;
+  }
+}
+
 interface PersistedHigherLowerRecord {
   leftChampionId: string;
   rightChampionId: string;

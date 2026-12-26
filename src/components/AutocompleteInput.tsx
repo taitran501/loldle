@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
 import { Champion } from '../types';
 import { Search } from 'lucide-react';
-import { championNameMatchesQuery, normalizeChampionSearch } from '../utils/search';
+import { championNameMatchesQuery, isExactChampionMatchOrAlias, normalizeChampionSearch } from '../utils/search';
 import { getChampionIconUrl } from '../utils/constants';
 
 interface AutocompleteInputProps {
@@ -40,7 +40,7 @@ export const AutocompleteInput: React.FC<AutocompleteInputProps> = ({
         .slice(0, 8);
 
   const exactMatch = filtered.length === 1
-    && normalizeChampionSearch(filtered[0].name) === normalizedQuery;
+    && isExactChampionMatchOrAlias(filtered[0].name, query);
   const guessCandidate = selectedChampion || (exactMatch ? filtered[0] : null);
 
   useEffect(() => {

@@ -58,7 +58,8 @@ export const StatsModal: React.FC<StatsModalProps> = ({
     (total, item) => total + item.guessCount * item.count,
     0
   );
-  const averageGuesses = bucket.won > 0 ? totalRecordedGuesses / bucket.won : 0;
+  const totalGuessWins = distribution.reduce((total, item) => total + item.count, 0);
+  const averageGuesses = totalGuessWins > 0 ? totalRecordedGuesses / totalGuessWins : 0;
   const oneShots = bucket.guessDistribution[1] || 0;
 
   return (
@@ -171,7 +172,11 @@ export const StatsModal: React.FC<StatsModalProps> = ({
                 <div key={mode} className="flex items-center justify-between bg-[#091428] border border-[#785a28]/40 rounded-lg px-3 py-2 text-xs">
                   <div>
                     <span className="font-semibold text-[#f0e6d2]">{modeLabels[mode]}</span>
-                    <span className="block text-[10px] text-[#a09b8c] mt-0.5">{modeDistribution ? `Guesses: ${modeDistribution}` : 'No wins yet'}</span>
+                    <span className="block text-[10px] text-[#a09b8c] mt-0.5">
+                      {mode === 'higherlower'
+                        ? (modeStats.bestScore ? `Best streak: ${modeStats.bestScore}` : 'No streak yet')
+                        : (modeDistribution ? `Guesses: ${modeDistribution}` : 'No wins yet')}
+                    </span>
                   </div>
                   <span className="text-[#a09b8c] shrink-0 ml-2">{modeStats.won}/{modeStats.played} wins</span>
                 </div>

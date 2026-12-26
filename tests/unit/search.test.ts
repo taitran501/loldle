@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { championNameMatchesQuery, normalizeChampionSearch } from '../../src/utils/search';
+import { championNameMatchesQuery, isExactChampionMatchOrAlias, normalizeChampionSearch } from '../../src/utils/search';
 
 describe('champion search engine', () => {
   it('matches only the beginning of a normalized champion name', () => {
@@ -13,6 +13,18 @@ describe('champion search engine', () => {
     expect(normalizeChampionSearch("Kai'Sa")).toBe('kaisa');
     expect(championNameMatchesQuery("Kai'Sa", 'kaisa')).toBe(true);
     expect(championNameMatchesQuery('Dr. Mundo', 'drm')).toBe(true);
+  });
+
+  it('supports common community aliases once at least 2 characters are typed', () => {
+    expect(championNameMatchesQuery('Twisted Fate', 'tf')).toBe(true);
+    expect(championNameMatchesQuery('Miss Fortune', 'mf')).toBe(true);
+    expect(championNameMatchesQuery('Aurelion Sol', 'asol')).toBe(true);
+    expect(championNameMatchesQuery('Jarvan IV', 'j4')).toBe(true);
+    expect(championNameMatchesQuery('Dr. Mundo', 'mundo')).toBe(true);
+    expect(championNameMatchesQuery('Wukong', 'monkeyking')).toBe(true);
+    expect(championNameMatchesQuery('Dr. Mundo', 'm')).toBe(false);
+    expect(isExactChampionMatchOrAlias('Twisted Fate', 'tf')).toBe(true);
+    expect(isExactChampionMatchOrAlias('Aurelion Sol', 'as')).toBe(false);
   });
 
   it('does not treat an empty query as a match', () => {

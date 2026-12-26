@@ -18,6 +18,19 @@ export function getTodayDateString(): string {
   return `${year}-${month}-${day}`;
 }
 
+export function getTimeUntilNextUtcDay(now: Date = new Date()): string {
+  const nextUtcMidnight = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + 1
+  );
+  const diffSeconds = Math.max(0, Math.floor((nextUtcMidnight - now.getTime()) / 1000));
+  const hours = String(Math.floor(diffSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((diffSeconds % 3600) / 60)).padStart(2, '0');
+  const seconds = String(diffSeconds % 60).padStart(2, '0');
+  return `${hours}:${minutes}:${seconds}`;
+}
+
 export function getDailyTarget(
   champions: Champion[],
   mode: GameMode,

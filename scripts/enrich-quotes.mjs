@@ -6,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
 const ROOT       = path.resolve(__dirname, '..');
 const CHAMPS_PATH = path.join(ROOT, 'public', 'data', 'champions.json');
+const MAX_QUOTES_PER_CHAMPION = 20;
 
 const RAMBO_URL = 'https://raw.githubusercontent.com/rambo0247/lol-sound/main/data.json';
 const CDRAGON   = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1';
@@ -197,7 +198,7 @@ async function main() {
         }
       }
 
-      champ.quotes = unique;
+      champ.quotes = unique.slice(0, MAX_QUOTES_PER_CHAMPION);
       verifiedCount++;
     } else {
       console.warn(`No pool found for ${champ.id} (${champ.name})`);
@@ -220,7 +221,7 @@ async function main() {
   const smolder = champions.find(c => c.id === 'Smolder');
   console.log('\nAudit Smolder:', smolder.quotes);
 
-  fs.writeFileSync(CHAMPS_PATH, JSON.stringify(champions, null, 2), 'utf-8');
+  fs.writeFileSync(CHAMPS_PATH, JSON.stringify(champions), 'utf-8');
   console.log('\nSuccessfully wrote updated champions.json!');
 }
 

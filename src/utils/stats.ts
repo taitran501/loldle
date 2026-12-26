@@ -44,10 +44,12 @@ const normalizeDistribution = (value: unknown): Record<number, number> => {
 
 const normalizeModeStats = (value: unknown): ModeStats => {
   const raw = value && typeof value === 'object' ? value as Partial<ModeStats> : {};
+  const bestScore = asNonNegativeInt(raw.bestScore);
   return {
     played: asNonNegativeInt(raw.played),
     won: asNonNegativeInt(raw.won),
     guessDistribution: normalizeDistribution(raw.guessDistribution),
+    ...(bestScore > 0 ? { bestScore } : {}),
   };
 };
 
@@ -160,6 +162,38 @@ export function recordLoss(stats: GameStatsV2, playType: PlayType, mode: GameMod
         [mode]: {
           ...modeStats,
           played: modeStats.played + 1,
+        },
+      },
+    },
+  } as GameStatsV2;
+}
+
+export function recordHigherLowerResult(
+  stats: GameStatsV2,
+  playType: PlayType,
+  won: boolean,
+  score: number
+): GameStatsV2 {
+  const bucket = stats[playType];
+  const modeStats = bucket.byMode.higherlower;
+  const nextStreak = won ? bucket.currentStreak + 1 : 0;
+  const nextBestScore = Math.max(modeStats.bestScore ?? 0, asNonNegativeInt(score));
+
+  return {
+    ...stats,
+    [playType]: {
+      ...bucket,
+      played: bucket.played + 1,
+      won: bucket.won + (won ? 1 : 0),
+      currentStreak: nextStreak,
+      maxStreak: Math.max(bucket.maxStreak, nextStreak),
+      byMode: {
+        ...bucket.byMode,
+        higherlower: {
+          ...modeStats,
+          played: modeStats.played + 1,
+          won: modeStats.won + (won ? 1 : 0),
+          ...(nextBestScore > 0 ? { bestScore: nextBestScore } : {}),
         },
       },
     },

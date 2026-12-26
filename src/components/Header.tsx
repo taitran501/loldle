@@ -13,6 +13,7 @@ import {
   BarChart2,
   HelpCircle,
   ChevronRight,
+  Check,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -21,6 +22,7 @@ interface HeaderProps {
   isUnlimited: boolean;
   onToggleUnlimited: (targetVal?: boolean) => void;
   emojiModeEnabled: boolean;
+  completedDailyModes?: Partial<Record<GameMode, boolean>>;
   onOpenStats: () => void;
   onOpenHelp: () => void;
 }
@@ -39,8 +41,10 @@ const ModeNavigation: React.FC<{
   currentMode: GameMode;
   onSelectMode: (mode: GameMode) => void;
   emojiModeEnabled: boolean;
+  isUnlimited: boolean;
+  completedDailyModes?: Partial<Record<GameMode, boolean>>;
   className?: string;
-}> = ({ currentMode, onSelectMode, emojiModeEnabled, className = '' }) => {
+}> = ({ currentMode, onSelectMode, emojiModeEnabled, isUnlimited, completedDailyModes, className = '' }) => {
   const navRef = useRef<HTMLElement>(null);
   const [hasMoreModes, setHasMoreModes] = useState(false);
 
@@ -74,6 +78,7 @@ const ModeNavigation: React.FC<{
         {modes.map(mode => {
           const isActive = currentMode === mode.id;
           const isDisabled = mode.id === 'emoji' && !emojiModeEnabled;
+          const isDailyDone = !isUnlimited && Boolean(completedDailyModes?.[mode.id]);
           return (
             <button
               type="button"
@@ -81,18 +86,22 @@ const ModeNavigation: React.FC<{
               aria-pressed={isActive}
               aria-disabled={isDisabled}
               disabled={isDisabled}
+              data-completed={isDailyDone ? 'true' : undefined}
               onClick={() => onSelectMode(mode.id)}
-              title={isDisabled ? 'Emoji catalog is being reviewed' : undefined}
+              title={isDisabled ? 'Emoji catalog is being reviewed' : isDailyDone ? `${mode.label} completed today` : undefined}
               className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-all whitespace-nowrap flex-shrink-0 ${
                 isActive
                   ? 'bg-[#1e2328] text-[#c8aa6e] border border-[#c8aa6e]/60 shadow-[0_0_10px_rgba(200,170,110,0.2)]'
                   : isDisabled
                     ? 'text-[#a09b8c]/45 border border-transparent cursor-not-allowed'
-                    : 'text-[#a09b8c] hover:text-[#f0e6d2] hover:bg-[#1e2328]/50 border border-transparent cursor-pointer'
+                    : isDailyDone
+                      ? 'text-[#f0e6d2] bg-[#1e2328]/40 hover:bg-[#1e2328]/70 border border-emerald-500/40 cursor-pointer'
+                      : 'text-[#a09b8c] hover:text-[#f0e6d2] hover:bg-[#1e2328]/50 border border-transparent cursor-pointer'
               }`}
             >
               {mode.icon}
               <span>{mode.label}</span>
+              {isDailyDone && <Check className="w-3 h-3 text-emerald-400 shrink-0" aria-hidden="true" />}
             </button>
           );
         })}
@@ -184,6 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
   isUnlimited,
   onToggleUnlimited,
   emojiModeEnabled,
+  completedDailyModes,
   onOpenStats,
   onOpenHelp,
 }) => (
@@ -213,10 +223,10 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="flex items-center justify-center w-full min-w-0 xl:hidden">
-        <ModeNavigation currentMode={currentMode} onSelectMode={onSelectMode} emojiModeEnabled={emojiModeEnabled} className="w-full min-w-0" />
+        <ModeNavigation currentMode={currentMode} onSelectMode={onSelectMode} emojiModeEnabled={emojiModeEnabled} isUnlimited={isUnlimited} completedDailyModes={completedDailyModes} className="w-full min-w-0" />
       </div>
 
-      <ModeNavigation currentMode={currentMode} onSelectMode={onSelectMode} emojiModeEnabled={emojiModeEnabled} className="hidden xl:flex flex-1 min-w-0 justify-center" />
+      <ModeNavigation currentMode={currentMode} onSelectMode={onSelectMode} emojiModeEnabled={emojiModeEnabled} isUnlimited={isUnlimited} completedDailyModes={completedDailyModes} className="hidden xl:flex flex-1 min-w-0 justify-center" />
 
       <div className="hidden xl:flex items-center gap-2.5 flex-shrink-0">
         <PlayTypeSwitcher isUnlimited={isUnlimited} onToggleUnlimited={onToggleUnlimited} compact />

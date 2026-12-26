@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Champion, GameMode, GameStatsV2, LoLItem, PlayType, Skin, BonusState } from './types';
 import { getDailyTarget, getRandomTarget, getTodayDateString } from './utils/daily';
 import {
+  CHAMPION_GAME_MODES,
   GAME_STATE_STORAGE_KEY,
   ModeState,
   SessionState,
@@ -10,15 +11,16 @@ import {
   loadPersistedGameState,
   serializeGameState,
 } from './utils/gameState';
-import { createDefaultStats, LEGACY_STATS_STORAGE_KEY, loadStats, recordLoss, recordWin, STATS_STORAGE_KEY } from './utils/stats';
+import { createDefaultStats, LEGACY_STATS_STORAGE_KEY, loadStats, recordHigherLowerResult, recordLoss, recordWin, STATS_STORAGE_KEY } from './utils/stats';
+import { buildShareText } from './utils/share';
 import { Header } from './components/Header';
 import { ClassicMode } from './components/modes/ClassicMode';
 import { QuoteMode } from './components/modes/QuoteMode';
 import { AbilityMode } from './components/modes/AbilityMode';
 import { SplashMode } from './components/modes/SplashMode';
 import { EmojiMode } from './components/modes/EmojiMode';
-import { HigherLowerMode } from './components/modes/HigherLowerMode';
-import { ItemMode } from './components/modes/ItemMode';
+import { HigherLowerMode, isDailyHigherLowerCompleted } from './components/modes/HigherLowerMode';
+import { ItemMode, isDailyItemCompleted } from './components/modes/ItemMode';
 import { DEFAULT_FALLBACK_ITEMS } from './utils/itemMode';
 import { VictoryModal } from './components/VictoryModal';
 import { StatsModal } from './components/StatsModal';
@@ -45,6 +47,7 @@ interface VictoryContext {
   streak: number;
   abilityKey?: ModeState['abilityKey'];
   bonus?: BonusState;
+  guesses: Champion[];
   isSurrendered: boolean;
 }
 
@@ -65,6 +68,13 @@ export const App: React.FC = () => {
   );
   const [sessions, setSessions] = useState<SessionState>(() => createEmptySessionState());
   const [stateHydrated, setStateHydrated] = useState(false);
+  const [dailyExtraCompleted, setDailyExtraCompleted] = useState<{ higherlower: boolean; item: boolean }>(() => {
+    const today = getTodayDateString();
+    return {
+      higherlower: isDailyHigherLowerCompleted(today),
+      item: isDailyItemCompleted(today),
+    };
+  });
 
   const [isStatsOpen, setIsStatsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -125,7 +135,7 @@ export const App: React.FC = () => {
       setLoading(true);
       setLoadError(null);
       try {
-        const response = await fetch('/data/champions.json', { cache: 'no-store' });
+        const response = await fetch('/data/champions.json');
         if (!response.ok) throw new Error(`Dataset request failed (${response.status})`);
         const data: Champion[] = await response.json();
         if (!Array.isArray(data) || data.length === 0) throw new Error('Dataset is empty');
@@ -133,7 +143,7 @@ export const App: React.FC = () => {
 
         // Load item shop dataset opportunistically (falls back to DEFAULT_FALLBACK_ITEMS if unavailable)
         try {
-          const itemRes = await fetch('/data/items.json', { cache: 'no-store' });
+          const itemRes = await fetch('/data/items.json');
           if (itemRes.ok) {
             const itemData: LoLItem[] = await itemRes.json();
             if (!cancelled && Array.isArray(itemData) && itemData.length > 0) {
@@ -180,11 +190,12 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (champions.length === 0 || stateHydrated) return;
 
-    const persisted = loadPersistedGameState(undefined, getTodayDateString());
+    const today = getTodayDateString();
+    const persisted = loadPersistedGameState(undefined, today);
     const nextSessions = createEmptySessionState();
 
     (['daily', 'unlimited'] as const).forEach(type => {
-      (['classic', 'quote', 'ability', 'emoji', 'splash', 'higherlower', 'item'] as GameMode[]).forEach(mode => {
+      CHAMPION_GAME_MODES.forEach(mode => {
         if (mode === 'emoji' && !emojiModeEnabled) {
           nextSessions[type][mode] = null;
           return;
@@ -196,9 +207,13 @@ export const App: React.FC = () => {
 
     roundSerialRef.current += 1;
     setSessions(nextSessions);
+    setDailyExtraCompleted({
+      higherlower: isDailyHigherLowerCompleted(today),
+      item: isDailyItemCompleted(today),
+    });
     setCurrentMode(persisted.currentMode === 'emoji' && !emojiModeEnabled ? 'classic' : persisted.currentMode);
     setPlayType(persisted.playType);
-    dailyDateRef.current = getTodayDateString();
+    dailyDateRef.current = today;
     setStateHydrated(true);
   }, [champions, emojiModeEnabled, initModeState, stateHydrated]);
 
@@ -249,10 +264,10 @@ export const App: React.FC = () => {
       if (today === dailyDateRef.current) return;
 
       dailyDateRef.current = today;
-      const nextDaily = Object.fromEntries(
-        (['classic', 'quote', 'ability', 'emoji', 'splash', 'higherlower', 'item'] as GameMode[])
-          .map(mode => [mode, mode === 'emoji' && !emojiModeEnabled ? null : initModeState(mode, 'daily', champions)])
-      ) as SessionState['daily'];
+      const nextDaily = createEmptySessionState().daily;
+      CHAMPION_GAME_MODES.forEach(mode => {
+        nextDaily[mode] = mode === 'emoji' && !emojiModeEnabled ? null : initModeState(mode, 'daily', champions);
+      });
 
       if (playTypeRef.current === 'daily') {
         clearVictoryTimer();
@@ -260,6 +275,10 @@ export const App: React.FC = () => {
         setVictoryContext(null);
       }
       roundSerialRef.current += 1;
+      setDailyExtraCompleted({
+        higherlower: isDailyHigherLowerCompleted(today),
+        item: isDailyItemCompleted(today),
+      });
       setSessions(prev => ({ ...prev, daily: nextDaily }));
     };
 
@@ -294,6 +313,7 @@ export const App: React.FC = () => {
     streak,
     abilityKey: state.abilityKey,
     bonus: state.bonus,
+    guesses: state.guesses,
     isSurrendered: Boolean(state.isSurrendered),
   }), []);
 
@@ -505,9 +525,18 @@ export const App: React.FC = () => {
   const handleShare = useCallback(() => {
     const context = victoryContext;
     if (!context) return;
-    const text = `LoLdle (${context.mode.toUpperCase()}) - ${
-      context.playType === 'unlimited' ? `Streak ${context.streak} 🔥` : `Daily ${getTodayDateString()}`
-    }\nGuesses: ${context.guessCount}\nPlay at: ${window.location.origin}`;
+    const text = buildShareText({
+      mode: context.mode,
+      playType: context.playType,
+      guessCount: context.guessCount,
+      streak: context.streak,
+      dateStr: getTodayDateString(),
+      origin: window.location.origin,
+      target: context.champion,
+      guesses: context.guesses,
+      bonus: context.bonus,
+      isSurrendered: context.isSurrendered,
+    });
 
     navigator.clipboard.writeText(text)
       .then(() => showToast('Copied result to clipboard! 📋'))
@@ -572,6 +601,15 @@ export const App: React.FC = () => {
   }
 
   const isUnlimited = playType === 'unlimited';
+  const dailyCompletedModes: Record<GameMode, boolean> = {
+    classic: Boolean(sessions.daily.classic?.isSolved && !sessions.daily.classic?.isSurrendered),
+    quote: Boolean(sessions.daily.quote?.isSolved && !sessions.daily.quote?.isSurrendered),
+    ability: Boolean(sessions.daily.ability?.isSolved && !sessions.daily.ability?.isSurrendered),
+    emoji: Boolean(sessions.daily.emoji?.isSolved && !sessions.daily.emoji?.isSurrendered),
+    splash: Boolean(sessions.daily.splash?.isSolved && !sessions.daily.splash?.isSurrendered),
+    higherlower: dailyExtraCompleted.higherlower,
+    item: dailyExtraCompleted.item,
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#091428] text-[#f0e6d2]" data-testid="app-ready">
@@ -581,6 +619,7 @@ export const App: React.FC = () => {
         isUnlimited={isUnlimited}
         onToggleUnlimited={handleTogglePlayType}
         emojiModeEnabled={emojiModeEnabled}
+        completedDailyModes={dailyCompletedModes}
         onOpenStats={openStats}
         onOpenHelp={openHelp}
       />
@@ -695,11 +734,13 @@ export const App: React.FC = () => {
             playType={playType}
             dateStr={getTodayDateString()}
             onRoundComplete={(won, scoreCount) => {
-              const nextStats = won || scoreCount >= 1
-                ? recordWin(statsRef.current, playType, 'higherlower', Math.max(1, scoreCount))
-                : recordLoss(statsRef.current, playType, 'higherlower');
+              const isWin = won || scoreCount >= 1;
+              const nextStats = recordHigherLowerResult(statsRef.current, playType, isWin, scoreCount);
               statsRef.current = nextStats;
               setStats(nextStats);
+              if (playType === 'daily' && won) {
+                setDailyExtraCompleted(prev => ({ ...prev, higherlower: true }));
+              }
             }}
             onShareResult={text => {
               navigator.clipboard.writeText(text)
@@ -717,6 +758,14 @@ export const App: React.FC = () => {
             dateStr={getTodayDateString()}
             onRoundComplete={guessCount => {
               const nextStats = recordWin(statsRef.current, playType, 'item', Math.max(1, guessCount));
+              statsRef.current = nextStats;
+              setStats(nextStats);
+              if (playType === 'daily') {
+                setDailyExtraCompleted(prev => ({ ...prev, item: true }));
+              }
+            }}
+            onGiveUp={() => {
+              const nextStats = recordLoss(statsRef.current, playType, 'item');
               statsRef.current = nextStats;
               setStats(nextStats);
             }}
@@ -753,6 +802,7 @@ export const App: React.FC = () => {
           abilityKey={victoryContext.abilityKey}
           bonus={victoryContext.bonus}
           isSurrendered={victoryContext.isSurrendered}
+          emojiModeEnabled={emojiModeEnabled}
           onNextRound={handleNextRound}
           onShare={handleShare}
           onSelectMode={handleSelectMode}

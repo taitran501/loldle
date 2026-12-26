@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AbilityKey, BonusState, Champion, GameMode, PlayType, Skin } from '../types';
 import { getChampionIconUrl } from '../utils/constants';
+import { getTimeUntilNextUtcDay } from '../utils/daily';
 import {
   Trophy,
   ArrowRight,
   Share2,
   X,
   Flame,
+  Clock,
   Swords,
   Quote as QuoteIcon,
   Sparkles,
@@ -30,6 +32,7 @@ interface VictoryModalProps {
   abilityKey?: AbilityKey;
   bonus?: BonusState;
   isSurrendered?: boolean;
+  emojiModeEnabled?: boolean;
   onNextRound: () => void;
   onShare: () => void;
   onSelectMode: (mode: GameMode) => void;
@@ -47,6 +50,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
   abilityKey,
   bonus,
   isSurrendered = false,
+  emojiModeEnabled = true,
   onNextRound,
   onShare,
   onSelectMode,
@@ -55,6 +59,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
   const openerRef = useRef<HTMLElement | null>(null);
   const [imageError, setImageError] = useState(false);
   const [usingFallback, setUsingFallback] = useState(false);
+  const [nextDailyCountdown, setNextDailyCountdown] = useState(() => getTimeUntilNextUtcDay());
   const isUnlimited = playType === 'unlimited';
   const selectedBonusSkin = bonus?.selectionSkinId === undefined
     ? undefined
@@ -91,6 +96,15 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
     }
   }, [isOpen, isSurrendered]);
 
+  useEffect(() => {
+    if (!isOpen || isUnlimited) return;
+    setNextDailyCountdown(getTimeUntilNextUtcDay());
+    const interval = window.setInterval(() => {
+      setNextDailyCountdown(getTimeUntilNextUtcDay());
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [isOpen, isUnlimited]);
+
   if (!isOpen) return null;
 
   const allModes: { id: GameMode; label: string; icon: React.ReactNode }[] = [
@@ -102,7 +116,7 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
     { id: 'higherlower', label: 'High/Low', icon: <ArrowUpDown className="w-3.5 h-3.5" /> },
     { id: 'item', label: 'Items', icon: <ShoppingBag className="w-3.5 h-3.5" /> },
   ];
-  const otherModes = allModes.filter(m => m.id !== mode);
+  const otherModes = allModes.filter(m => m.id !== mode && (m.id !== 'emoji' || emojiModeEnabled));
   const primaryImage = skin?.splashFullUrl || `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champion.id}_0.jpg`;
   const fallbackImage = getChampionIconUrl(champion.id);
 
@@ -208,10 +222,16 @@ export const VictoryModal: React.FC<VictoryModalProps> = ({
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
-              <button type="button" onClick={onShare} className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all">
-                <Share2 className="w-4 h-4" />
-                <span>Share Results</span>
-              </button>
+              <>
+                <div className="flex items-center justify-center gap-1.5 text-xs text-[#a09b8c] bg-[#091428]/70 border border-[#785a28]/30 rounded-lg py-1.5 px-3" data-testid="daily-countdown">
+                  <Clock className="w-3.5 h-3.5 text-[#c8aa6e]" aria-hidden="true" />
+                  <span>Next Daily in <strong className="text-[#f0e6d2] font-mono tabular-nums">{nextDailyCountdown}</strong></span>
+                </div>
+                <button type="button" onClick={onShare} className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all">
+                  <Share2 className="w-4 h-4" />
+                  <span>Share Results</span>
+                </button>
+              </>
             )}
 
             <div className="mt-2 pt-3 border-t border-[#785a28]/30">

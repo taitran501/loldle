@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ItemMode } from '../../src/components/modes/ItemMode';
 import { DEFAULT_FALLBACK_ITEMS, pickTargetItemAndChoices } from '../../src/utils/itemMode';
@@ -42,5 +42,24 @@ describe('ItemMode Component', () => {
     fireEvent.click(screen.getByTestId(`item-choice-${targetItem.id}`));
     expect(screen.getByTestId('item-solved-banner')).toBeInTheDocument();
     expect(screen.getByText(/Recipe Completed!/i)).toBeInTheDocument();
+  });
+
+  it('invokes onGiveUp when surrendering in Unlimited mode', () => {
+    const onGiveUp = vi.fn();
+    render(
+      <ItemMode
+        allItems={DEFAULT_FALLBACK_ITEMS}
+        playType="unlimited"
+        dateStr="2026-09-26"
+        onGiveUp={onGiveUp}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('item-unlock-clue'));
+    fireEvent.click(screen.getByTestId('item-unlock-clue'));
+    fireEvent.click(screen.getByTestId('item-give-up'));
+
+    expect(onGiveUp).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('item-solved-banner')).toBeInTheDocument();
   });
 });

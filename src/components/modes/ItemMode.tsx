@@ -26,6 +26,7 @@ interface ItemModeProps {
   playType: PlayType;
   dateStr: string;
   onRoundComplete?: (guessCount: number, targetItem: LoLItem) => void;
+  onGiveUp?: (targetItem: LoLItem) => void;
   onShareResult?: (text: string) => void;
 }
 
@@ -40,6 +41,18 @@ interface PersistedItemRecord {
 }
 
 const STORAGE_ITEM_KEY = 'loldle_item_state_v2';
+
+export function isDailyItemCompleted(dateStr: string): boolean {
+  try {
+    const raw = localStorage.getItem(STORAGE_ITEM_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    const record: PersistedItemRecord | undefined = parsed?.daily;
+    return record?.dateStr === dateStr && record?.isSolved === true && !record?.isSurrendered;
+  } catch {
+    return false;
+  }
+}
 
 function loadPersistedItemRecord(playType: PlayType, dateStr: string): PersistedItemRecord | null {
   try {
@@ -75,6 +88,7 @@ export const ItemMode: React.FC<ItemModeProps> = ({
   playType,
   dateStr,
   onRoundComplete,
+  onGiveUp,
   onShareResult,
 }) => {
   // Initialize state from storage or generate new round
@@ -238,6 +252,7 @@ export const ItemMode: React.FC<ItemModeProps> = ({
       dateStr: playType === 'daily' ? dateStr : undefined,
       seed: puzzleSeed,
     });
+    onGiveUp?.(targetItem);
   };
 
   const handleNextRound = () => {

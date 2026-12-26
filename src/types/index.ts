@@ -104,6 +104,7 @@ export interface ModeStats {
   played: number;
   won: number;
   guessDistribution: Record<number, number>;
+  bestScore?: number;
 }
 
 export interface StatsBucket extends GameStats {
