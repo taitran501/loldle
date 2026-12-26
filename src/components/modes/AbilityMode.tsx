@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AbilityKey, BonusState, Champion } from '../../types';
 import { AutocompleteInput } from '../AutocompleteInput';
 import { ABILITY_KEY_HINT_UNLOCK_GUESSES, getChampionIconUrl } from '../../utils/constants';
-import { CheckCircle, XCircle, Sparkles, SlidersHorizontal, RotateCw, Palette, ArrowRight } from 'lucide-react';
+import { Check, CheckCircle, XCircle, Sparkles, SlidersHorizontal, RotateCw, Palette, ArrowRight } from 'lucide-react';
 
 interface AbilityModeProps {
   target: Champion;
@@ -150,23 +150,33 @@ export const AbilityMode: React.FC<AbilityModeProps> = ({
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
             <label className="flex items-center gap-2 cursor-pointer text-xs text-[#f0e6d2] select-none hover:text-[#c8aa6e]">
-              <input
-                type="checkbox"
-                checked={modifiers.grayscale}
-                onChange={toggleGrayscale}
-                className="w-4 h-4 rounded bg-[#091428] border-[#785a28] text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer"
-              />
+              <span className="relative inline-flex items-center justify-center w-4 h-4 shrink-0">
+                <input
+                  type="checkbox"
+                  checked={modifiers.grayscale}
+                  onChange={toggleGrayscale}
+                  className="appearance-none w-4 h-4 rounded border border-[#785a28] bg-[#091428] checked:bg-amber-500 checked:border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 transition cursor-pointer"
+                />
+                {modifiers.grayscale && (
+                  <Check className="w-3 h-3 text-[#091428] stroke-[3] pointer-events-none absolute" aria-hidden="true" />
+                )}
+              </span>
               <Palette className="w-3.5 h-3.5 text-[#a09b8c]" />
               <span>Black & White (Grayscale)</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer text-xs text-[#f0e6d2] select-none hover:text-[#c8aa6e]">
-              <input
-                type="checkbox"
-                checked={modifiers.rotate}
-                onChange={toggleRotate}
-                className="w-4 h-4 rounded bg-[#091428] border-[#785a28] text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer"
-              />
+              <span className="relative inline-flex items-center justify-center w-4 h-4 shrink-0">
+                <input
+                  type="checkbox"
+                  checked={modifiers.rotate}
+                  onChange={toggleRotate}
+                  className="appearance-none w-4 h-4 rounded border border-[#785a28] bg-[#091428] checked:bg-amber-500 checked:border-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 transition cursor-pointer"
+                />
+                {modifiers.rotate && (
+                  <Check className="w-3 h-3 text-[#091428] stroke-[3] pointer-events-none absolute" aria-hidden="true" />
+                )}
+              </span>
               <RotateCw className="w-3.5 h-3.5 text-[#a09b8c]" />
               <span>Rotate Icon</span>
             </label>

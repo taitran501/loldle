@@ -346,7 +346,7 @@ export const ItemMode: React.FC<ItemModeProps> = ({
         {/* LEVEL 1: TARGET COMPLETED ITEM (ROOT OF TREE) */}
         <div className="flex flex-col items-center">
           <div
-            className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 flex items-center justify-center overflow-hidden transition-all duration-500 ${
+            className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 aspect-square rounded-xl border-2 flex items-center justify-center overflow-hidden transition-all duration-500 ${
               isSolved
                 ? isSurrendered
                   ? 'border-rose-500 bg-[#091428] shadow-[0_0_28px_rgba(244,63,94,0.4)] scale-105'
@@ -358,6 +358,8 @@ export const ItemMode: React.FC<ItemModeProps> = ({
               <img
                 src={targetItem.iconUrl}
                 alt={isSolved ? targetItem.name : 'Blurred Mystery Item'}
+                width={80}
+                height={80}
                 onError={e => {
                   e.currentTarget.src = getItemIconUrl(targetItem.id);
                 }}
@@ -414,20 +416,18 @@ export const ItemMode: React.FC<ItemModeProps> = ({
                     data-testid={`recipe-component-${idx}`}
                     className="flex flex-col items-center relative px-2 sm:px-4"
                   >
-                    {/* Horizontal Connector Bar segments across Level 2 siblings */}
-                    {!isOnly && (
-                      <div className="w-full h-0.5 flex flex-row">
-                        <div
-                          className={`w-1/2 h-full ${
-                            isFirst ? 'bg-transparent' : 'bg-[#c8aa6e]/65'
-                          }`}
-                        />
-                        <div
-                          className={`w-1/2 h-full ${
-                            isLast ? 'bg-transparent' : 'bg-[#c8aa6e]/65'
-                          }`}
-                        />
-                      </div>
+                    {/* Edge-to-edge Horizontal Connector Segments across Level 2 siblings */}
+                    {!isOnly && !isFirst && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute top-0 left-0 right-1/2 h-0.5 bg-[#c8aa6e]/65"
+                      />
+                    )}
+                    {!isOnly && !isLast && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute top-0 left-1/2 right-0 h-0.5 bg-[#c8aa6e]/65"
+                      />
                     )}
 
                     {/* Vertical Drop Line into Level 2 Component Slot */}
@@ -437,7 +437,7 @@ export const ItemMode: React.FC<ItemModeProps> = ({
                     <div className="flex flex-col items-center">
                       <div
                         title={isCompUnlocked ? `${comp.name} (${comp.totalGold}g)` : `Locked Component #${idx + 1}`}
-                        className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg border-2 flex items-center justify-center overflow-hidden transition-all duration-300 ${
+                        className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 aspect-square rounded-lg border-2 flex items-center justify-center overflow-hidden transition-all duration-300 ${
                           isCompUnlocked
                             ? 'bg-[#091428] border-[#c8aa6e] shadow-[0_0_12px_rgba(200,170,110,0.25)] animate-flip-in'
                             : 'bg-[#091428]/80 border-[#785a28]/50 text-[#a09b8c]/60'
@@ -447,6 +447,8 @@ export const ItemMode: React.FC<ItemModeProps> = ({
                           <img
                             src={comp.iconUrl}
                             alt={comp.name}
+                            width={56}
+                            height={56}
                             onError={e => {
                               e.currentTarget.src = getItemIconUrl(comp.id);
                             }}
@@ -488,21 +490,19 @@ export const ItemMode: React.FC<ItemModeProps> = ({
                             return (
                               <div
                                 key={`${sub.id}-${subIdx}`}
-                                className="flex flex-col items-center px-1 sm:px-1.5"
+                                className="flex flex-col items-center relative px-1 sm:px-1.5"
                               >
-                                {!subOnly && (
-                                  <div className="w-full h-0.5 flex flex-row">
-                                    <div
-                                      className={`w-1/2 h-full ${
-                                        subFirst ? 'bg-transparent' : lineColor
-                                      }`}
-                                    />
-                                    <div
-                                      className={`w-1/2 h-full ${
-                                        subLast ? 'bg-transparent' : lineColor
-                                      }`}
-                                    />
-                                  </div>
+                                {!subOnly && !subFirst && (
+                                  <div
+                                    aria-hidden="true"
+                                    className={`absolute top-0 left-0 right-1/2 h-0.5 ${lineColor}`}
+                                  />
+                                )}
+                                {!subOnly && !subLast && (
+                                  <div
+                                    aria-hidden="true"
+                                    className={`absolute top-0 left-1/2 right-0 h-0.5 ${lineColor}`}
+                                  />
                                 )}
 
                                 <div className={`w-0.5 h-2.5 ${lineColor}`} />
@@ -514,7 +514,7 @@ export const ItemMode: React.FC<ItemModeProps> = ({
                                       ? `${sub.name} (${sub.totalGold}g)`
                                       : 'Locked Sub-Component'
                                   }
-                                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-md border flex items-center justify-center overflow-hidden transition-all ${
+                                  className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 aspect-square rounded-md border flex items-center justify-center overflow-hidden transition-all ${
                                     isCompUnlocked
                                       ? 'bg-[#091428] border-[#c8aa6e]/80 shadow-sm'
                                       : 'bg-[#091428]/50 border-[#785a28]/40'
@@ -524,6 +524,8 @@ export const ItemMode: React.FC<ItemModeProps> = ({
                                     <img
                                       src={sub.iconUrl}
                                       alt={sub.name}
+                                      width={36}
+                                      height={36}
                                       onError={e => {
                                         e.currentTarget.src = getItemIconUrl(sub.id);
                                       }}

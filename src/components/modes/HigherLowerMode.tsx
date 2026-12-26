@@ -212,6 +212,13 @@ export const HigherLowerMode: React.FC<HigherLowerModeProps> = ({
 
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const counterIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const gameOverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (gameStatus !== 'playing') {
+      gameOverRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [gameStatus]);
 
   const clearTimers = useCallback(() => {
     if (advanceTimerRef.current) {
@@ -598,7 +605,7 @@ export const HigherLowerMode: React.FC<HigherLowerModeProps> = ({
         {/* LEFT CARD: Known Reference Champion */}
         <div
           data-testid="hl-left-card"
-          className="relative rounded-2xl overflow-hidden border-2 border-[#c8aa6e]/80 bg-[#091428] min-h-[260px] sm:min-h-[300px] flex flex-col justify-between p-5 sm:p-6 shadow-[0_0_25px_rgba(200,170,110,0.2)]"
+          className="relative rounded-2xl overflow-hidden border-2 border-[#c8aa6e]/80 bg-[#091428] min-h-[210px] sm:min-h-[235px] flex flex-col justify-between p-4 sm:p-5 shadow-[0_0_25px_rgba(200,170,110,0.2)]"
         >
           <img
             src={getSplashUrl(leftChampion)}
@@ -671,7 +678,7 @@ export const HigherLowerMode: React.FC<HigherLowerModeProps> = ({
         {/* RIGHT CARD: Challenger Champion (Symmetrical with Left Card) */}
         <div
           data-testid="hl-right-card"
-          className={`relative rounded-2xl overflow-hidden border-2 bg-[#091428] min-h-[260px] sm:min-h-[300px] flex flex-col justify-between p-5 sm:p-6 transition-all duration-300 ${
+          className={`relative rounded-2xl overflow-hidden border-2 bg-[#091428] min-h-[210px] sm:min-h-[235px] flex flex-col justify-between p-4 sm:p-5 transition-all duration-300 ${
             revealState === 'correct'
               ? 'border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.35)]'
               : revealState === 'wrong'
@@ -784,6 +791,7 @@ export const HigherLowerMode: React.FC<HigherLowerModeProps> = ({
       {/* Game Over / Daily Cleared Banner */}
       {gameStatus !== 'playing' && (
         <div
+          ref={gameOverRef}
           data-testid="hl-game-over"
           className={`w-full max-w-xl mt-5 rounded-2xl border-2 p-5 sm:p-6 text-center shadow-2xl animate-flip-in ${
             gameStatus === 'won'

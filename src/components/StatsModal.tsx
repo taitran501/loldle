@@ -166,7 +166,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({
               const modeStats = bucket.byMode[mode];
               const modeDistribution = Object.entries(modeStats.guessDistribution)
                 .sort(([a], [b]) => Number(a) - Number(b))
-                .map(([guessCount, count]) => `${guessCount}:${count}`)
+                .map(([guessCount, count]) => `${guessCount} (${count}×)`)
                 .join(' · ');
               return (
                 <div key={mode} className="flex items-center justify-between bg-[#091428] border border-[#785a28]/40 rounded-lg px-3 py-2 text-xs">
@@ -175,7 +175,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({
                     <span className="block text-[10px] text-[#a09b8c] mt-0.5">
                       {mode === 'higherlower'
                         ? (modeStats.bestScore ? `Best streak: ${modeStats.bestScore}` : 'No streak yet')
-                        : (modeDistribution ? `Guesses: ${modeDistribution}` : 'No wins yet')}
+                        : (modeDistribution ? `Tries: ${modeDistribution}` : 'No wins yet')}
                     </span>
                   </div>
                   <span className="text-[#a09b8c] shrink-0 ml-2">{modeStats.won}/{modeStats.played} wins</span>

@@ -103,7 +103,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
               <li><strong className="text-[#f0e6d2]">Classic:</strong> Deduce champion attributes (Gender, Positions, Species, Resource, Range, Region, Release Year). Quote, Ability, and Splash clues unlock after {CLASSIC_QUOTE_CLUE_UNLOCK_GUESSES}, {CLASSIC_ABILITY_CLUE_UNLOCK_GUESSES}, and {CLASSIC_SPLASH_CLUE_UNLOCK_GUESSES} guesses.</li>
               <li><strong className="text-[#f0e6d2]">Quote:</strong> Identify who says the iconic quote. Audio voice line unlocks after {QUOTE_AUDIO_UNLOCK_GUESSES} guesses.</li>
               <li><strong className="text-[#f0e6d2]">Ability:</strong> Identify the champion by their skill icon. Key hint unlocks after 3 guesses.</li>
-              <li><strong className="text-[#f0e6d2]">Splash:</strong> Zooms out from over 2,000+ official skins with each guess.</li>
+              <li><strong className="text-[#f0e6d2]">Splash:</strong> Zooms out from 2,000+ official skins with each guess.</li>
               <li><strong className="text-[#f0e6d2]">Emoji:</strong> Guess the champion from a curated, source-backed sequence of {EMOJI_MIN_CLUES}-{EMOJI_MAX_CLUES} thematic emoji clues. Each champion can use a different number of clues.</li>
               <li><strong className="text-[#f0e6d2]">Higher/Lower:</strong> Compare two champions head-to-head across Total Skins, Release Year, Attack Range, or Days Since Last Skin to build your streak!</li>
               <li><strong className="text-[#f0e6d2]">Items:</strong> Uncover the completed Shop item from its progressive recipe tree components and pick the right item card from the candidates!</li>
@@ -117,7 +117,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
               Making a Guess
             </h4>
             <p className="text-[#a09b8c]">
-              Search by the beginning of a champion's name, select a suggestion, then press <strong>Guess</strong> to submit it. Press Enter to submit the highlighted suggestion with the keyboard.
+              Search by the beginning of a champion's name or common abbreviations (e.g. <code>tf</code>, <code>mf</code>, <code>asol</code>, <code>j4</code>), select a suggestion, then press <strong>Guess</strong> to submit it. Press Enter to submit the highlighted suggestion with the keyboard.
             </p>
           </div>
 

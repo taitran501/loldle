@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Champion, GameMode, GameStatsV2, LoLItem, PlayType, Skin, BonusState } from './types';
-import { getDailyTarget, getRandomTarget, getTodayDateString } from './utils/daily';
+import { getDailyTarget, getRandomTarget, getTimeUntilNextUtcDay, getTodayDateString } from './utils/daily';
 import {
   CHAMPION_GAME_MODES,
   GAME_STATE_STORAGE_KEY,
@@ -26,7 +26,7 @@ import { VictoryModal } from './components/VictoryModal';
 import { StatsModal } from './components/StatsModal';
 import { HelpModal } from './components/HelpModal';
 import { SurrenderModal } from './components/SurrenderModal';
-import { RefreshCw, Flag, Loader2, RotateCcw } from 'lucide-react';
+import { RefreshCw, Flag, Loader2, RotateCcw, Calendar, Clock } from 'lucide-react';
 import { EMOJI_RELEASE_GATE } from './utils/constants';
 import { getEmojiPool } from './utils/emoji';
 
@@ -75,6 +75,7 @@ export const App: React.FC = () => {
       item: isDailyItemCompleted(today),
     };
   });
+  const [dailyResetCountdown, setDailyResetCountdown] = useState<string>(() => getTimeUntilNextUtcDay());
 
   const [isStatsOpen, setIsStatsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -285,6 +286,15 @@ export const App: React.FC = () => {
     const interval = window.setInterval(checkForNewDaily, 30_000);
     return () => window.clearInterval(interval);
   }, [champions, clearVictoryTimer, emojiModeEnabled, initModeState, stateHydrated]);
+
+  useEffect(() => {
+    if (playType !== 'daily') return;
+    setDailyResetCountdown(getTimeUntilNextUtcDay());
+    const interval = window.setInterval(() => {
+      setDailyResetCountdown(getTimeUntilNextUtcDay());
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [playType]);
 
   const closeVictory = useCallback(() => {
     clearVictoryTimer();
@@ -610,6 +620,10 @@ export const App: React.FC = () => {
     higherlower: dailyExtraCompleted.higherlower,
     item: dailyExtraCompleted.item,
   };
+  const activeDailyModes: GameMode[] = emojiModeEnabled
+    ? ['classic', 'quote', 'ability', 'emoji', 'splash', 'higherlower', 'item']
+    : ['classic', 'quote', 'ability', 'splash', 'higherlower', 'item'];
+  const dailySolvedCount = activeDailyModes.filter(m => dailyCompletedModes[m]).length;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#091428] text-[#f0e6d2]" data-testid="app-ready">
@@ -625,6 +639,26 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-6 flex flex-col items-center min-w-0">
+        {!isUnlimited && (
+          <div
+            data-testid="daily-status-bar"
+            className="mb-3 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-blue-400/35 bg-[#1e2328]/85 px-3.5 py-1 text-[11px] text-[#a09b8c] shadow-sm"
+          >
+            <span className="inline-flex items-center gap-1 font-semibold text-blue-300">
+              <Calendar className="w-3 h-3" aria-hidden="true" />
+              Daily • {getTodayDateString()}
+            </span>
+            <span className="text-[#785a28]/70" aria-hidden="true">|</span>
+            <span className="font-semibold text-emerald-300">
+              {dailySolvedCount}/{activeDailyModes.length} Solved
+            </span>
+            <span className="text-[#785a28]/70" aria-hidden="true">|</span>
+            <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#f0e6d2]/90">
+              <Clock className="w-3 h-3 text-[#c8aa6e]" aria-hidden="true" />
+              Resets in {dailyResetCountdown}
+            </span>
+          </div>
+        )}
         {currentState && currentMode !== 'higherlower' && currentMode !== 'item' && (
           <div className="w-full flex items-center justify-between max-w-md mb-2 text-xs">
             <div className="flex items-center gap-2">

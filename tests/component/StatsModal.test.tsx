@@ -26,7 +26,7 @@ describe('StatsModal Component', () => {
     expect(screen.getByText('Average Guesses')).toBeInTheDocument();
     expect(screen.getByText('One Shots')).toBeInTheDocument();
     expect(screen.getByText('2.0')).toBeInTheDocument();
-    expect(screen.getByText(/Guesses: 2:1/)).toBeInTheDocument();
+    expect(screen.getByText(/Tries: 2 \(1×\)/)).toBeInTheDocument();
     expect(screen.getByText('1/1 wins')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Unlimited' }));
